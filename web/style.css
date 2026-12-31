@@ -1,6 +1,6 @@
 body {
-  background: #091422;
-  color: #eaf1f6;
+  background: var(--void-bg, #091422);
+  color: var(--ink, #eaf1f6);
   font: 16px/1.55 system-ui;
 }
 h1 {
@@ -20,7 +20,7 @@ nav {
   justify-content: space-between;
   flex-wrap: wrap;
   padding: 12px 0;
-  border-bottom: 1px solid #324457;
+  border-bottom: 1px solid var(--line, #324457);
   margin-bottom: 1rem;
 }
 nav {
@@ -29,19 +29,19 @@ nav {
 }
 a,
 small {
-  color: #7de3d1;
+  color: var(--accent, #7de3d1);
   text-decoration: none;
 }
 a.active {
-  color: #f9ba65;
+  color: var(--accent-2, #f9ba65);
 }
 button,
 input,
 select {
-  border: 1px solid #48617a;
+  border: 1px solid var(--line, #48617a);
   padding: 0.44em 0.72em;
   border-radius: 0.45em;
-  background: #14273b;
+  background: var(--panel-solid, #14273b);
   color: inherit;
   margin: 0.2rem;
   max-width: 100%;
@@ -49,8 +49,8 @@ select {
 button:hover,
 button[aria-pressed="true"],
 .auth button {
-  color: #091422;
-  background: #7de3d1;
+  color: var(--void-bg, #091422);
+  background: var(--accent, #7de3d1);
 }
 button:disabled {
   opacity: 0.5;
@@ -75,7 +75,7 @@ svg {
   margin: 1rem 0;
 }
 text {
-  fill: #d6e4ee;
+  fill: var(--ink, #d6e4ee);
   font: 13px system-ui;
 }
 table {
@@ -85,22 +85,22 @@ table {
 td,
 th,
 details {
-  border-bottom: 1px solid #344758;
+  border-bottom: 1px solid var(--line, #344758);
   padding: 0.58rem 0.25rem;
 }
 .panel {
-  background: #112033;
+  background: var(--panel, #112033);
   padding: 1rem;
   border-radius: 12px;
   margin-bottom: 1rem;
 }
 progress {
   width: 100%;
-  accent-color: #7de3d1;
+  accent-color: var(--accent, #7de3d1);
 }
 [role="alert"] {
   color: #ffbc89;
 }
 input[type="checkbox"] {
-  accent-color: #f9ba65;
+  accent-color: var(--accent-2, #f9ba65);
 }

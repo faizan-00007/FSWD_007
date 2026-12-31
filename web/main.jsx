@@ -11,6 +11,13 @@ import { Provider, useSelector, useDispatch } from "react-redux";
 import { configureStore, createSlice } from "@reduxjs/toolkit";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./style.css";
+import "./effects/effects.css";
+import { EffectsProvider } from "./effects/EffectsContext.jsx";
+import { SingularityBackdrop } from "./effects/SingularityBackdrop.jsx";
+import { SingularityHero } from "./effects/SingularityHero.jsx";
+import { VoidLogo } from "./effects/VoidLogo.jsx";
+import { VoidControls } from "./effects/VoidControls.jsx";
+import { SplashScreen } from "./effects/SplashScreen.jsx";
 const api = async (path, body) => {
   const r = await fetch("/" + path, {
     method: body ? "POST" : "GET",
@@ -70,9 +77,18 @@ function Login({ enter }) {
     }
   }
   return (
-    <main className="container auth">
+    <main className="container-fluid void-login">
+      <div className="row g-0 min-vh-100">
+        <div className="col-lg-7 void-login__stage">
+          <SingularityHero />
+        </div>
+        <div className="col-lg-5 d-flex align-items-center">
+    <section className="auth">
       <small>OBSERVATION NETWORK / 01</small>
-      <h1>Umbra</h1>
+      <div className="void-lockup">
+        <VoidLogo size={54} />
+        <h1 className="void-title">Umbra</h1>
+      </div>
       <p>One star. Twelve telescopes. A moving shadow.</p>
       <form onSubmit={login}>
         <label>
@@ -95,6 +111,10 @@ function Login({ enter }) {
         <button>Sign in</button>
         <p role="alert">{error}</p>
       </form>
+      <VoidControls showFocus={false} />
+    </section>
+        </div>
+      </div>
     </main>
   );
 }
@@ -118,19 +138,19 @@ function SkyMap({ world, ids, h }) {
         aria-label="Station transect and candidate shadow"
         role="img"
       >
-        <rect width="660" height="390" rx="10" fill="#111f33" />
+        <rect className="map-bg" width="660" height="390" rx="10" />
         <rect
+          className="map-band"
           x="10"
           width="640"
           y={195 - (h.centre + h.radius) * 9}
           height={18 * h.radius}
-          fill="#233f54"
         />
         {[-15, -10, -5, 0, 5, 10, 15].map((n) => (
           <g key={n}>
             <path
+              className="map-grid"
               d={"M35 " + (195 - 9 * n) + "h605"}
-              stroke="#526578"
               strokeDasharray="3,5"
             />
             <text x={4} y={199 - 9 * n}>
@@ -142,8 +162,7 @@ function SkyMap({ world, ids, h }) {
           cx={330 + (9 * world.speed * time) / 1000}
           cy={195 - 9 * h.centre}
           r={9 * h.radius}
-          fill="#8fcfc31a"
-          stroke="#7bd8c4"
+          className="map-shadow"
         />
         {world.stations.map((s) => (
           <g
@@ -154,7 +173,7 @@ function SkyMap({ world, ids, h }) {
           >
             <circle
               r={ids.includes(s.id) ? 6 : 4}
-              fill={ids.includes(s.id) ? "#f9ba65" : "white"}
+              className={"map-site" + (ids.includes(s.id) ? " is-selected" : "")}
             />
             <text
               x={s.x < 0 ? -10 : 10}
@@ -544,9 +563,16 @@ function Desk({ role, logout }) {
       ),
     );
   return (
-    <main className="container py-4">
+    <>
+    <SingularityBackdrop />
+    <main className="container py-4 void-layer">
       <header>
-        <b>UMBRA / {role}</b>
+        <span className="void-brand">
+          <VoidLogo />
+          <b>UMBRA</b>
+          <small>/ {role}</small>
+        </span>
+        <VoidControls />
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -598,6 +624,7 @@ function Desk({ role, logout }) {
         <p>Reading the sky…</p>
       )}
     </main>
+    </>
   );
 }
 function App() {
@@ -616,8 +643,11 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <Provider store={store}>
-    <HashRouter>
-      <App />
-    </HashRouter>
+    <EffectsProvider>
+      <SplashScreen />
+      <HashRouter>
+        <App />
+      </HashRouter>
+    </EffectsProvider>
   </Provider>,
 );
