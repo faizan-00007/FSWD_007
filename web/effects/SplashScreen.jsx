@@ -1,44 +1,38 @@
-// ── Splash: five light strokes fly in and lock into a star, a shadow eclipses it, then the view opens ──
+// ── Splash: a star brightens, a meteorite streaks close past it, the star flares, then the view opens ──
 import React, { useEffect, useState } from "react";
 import { useEffectsSettings } from "./EffectsContext.jsx";
 import "./splash.css";
 
-const C = 200;
-const R = 118;
-const RI = 45;
-const TOTAL_MS = 3150;
+const TOTAL_MS = 3300;
 const SKIP_MS = 480;
 
-// ── Star geometry: tips of a pentagram, its outline and the five fly-in strokes ──
-const at = (k, rad) => {
-  const a = ((-90 + k * 72) * Math.PI) / 180;
-  return [C + Math.cos(a) * rad, C + Math.sin(a) * rad];
-};
-const TIPS = [0, 1, 2, 3, 4].map((k) => at(k, R));
-const STAR = Array.from({ length: 10 }, (_, i) =>
-  at(i / 2, i % 2 ? RI : R)
-    .map((n) => n.toFixed(2))
-    .join(","),
-).join(" ");
-const STROKES = TIPS.map((p, k) => {
-  const q = TIPS[(k + 2) % 5];
-  const mx = (p[0] + q[0]) / 2 - C;
-  const my = (p[1] + q[1]) / 2 - C;
-  const d = Math.hypot(mx, my) || 1;
+// ── Scene layout: star at the centre, meteor's closest approach just above-right of it ──
+const STAR = { x: 400, y: 250 };
+const APPROACH = { x: 432, y: 204 };
+const HEADING = 157.2;
+const SPARKS = Array.from({ length: 10 }, (_, i) => {
+  const a = (i / 10) * Math.PI * 2 + 0.4;
+  const d = 22 + (i % 3) * 16;
   return {
-    x1: p[0],
-    y1: p[1],
-    x2: q[0],
-    y2: q[1],
-    style: {
-      "--len": Math.hypot(q[0] - p[0], q[1] - p[1]).toFixed(1),
-      "--dx": ((mx / d) * 280).toFixed(1) + "px",
-      "--dy": ((my / d) * 280).toFixed(1) + "px",
-      "--rot": (k % 2 ? 40 : -40) + "deg",
-      "--delay": (0.1 + k * 0.13).toFixed(2) + "s",
-    },
+    "--sx": (Math.cos(a) * d).toFixed(1) + "px",
+    "--sy": (Math.sin(a) * d).toFixed(1) + "px",
+    "--delay": (1.36 + (i % 4) * 0.04).toFixed(2) + "s",
   };
 });
+const FIELD = [
+  [90, 70, 1.2],
+  [210, 400, 0.9],
+  [330, 110, 1],
+  [520, 60, 1.3],
+  [640, 380, 1],
+  [730, 170, 0.8],
+  [150, 250, 0.8],
+  [610, 290, 1.1],
+  [470, 430, 0.9],
+  [260, 180, 0.7],
+  [700, 450, 0.9],
+  [40, 440, 1],
+];
 const WORD = "UMBRA".split("");
 
 const wanted = (motion) => {
@@ -78,37 +72,59 @@ export function SplashScreen() {
   return (
     <div className={"splash" + (phase === "skip" ? " is-skipping" : "")} aria-hidden="true">
       <div className="splash__sky" />
-      <svg className="splash__mark" viewBox="0 0 400 400">
+      <svg className="splash__scene" viewBox="0 0 800 500">
         <defs>
-          <radialGradient id="splashCore" cx="50%" cy="46%" r="62%">
-            <stop offset="0" style={{ stopColor: "#ffffff" }} />
-            <stop offset="0.35" style={{ stopColor: "var(--accent-2)" }} />
-            <stop offset="1" style={{ stopColor: "var(--accent)" }} />
+          <radialGradient id="splashGlow">
+            <stop offset="0" style={{ stopColor: "#ffffff", stopOpacity: 1 }} />
+            <stop offset="0.22" style={{ stopColor: "var(--accent)", stopOpacity: 0.75 }} />
+            <stop offset="1" style={{ stopColor: "var(--accent)", stopOpacity: 0 }} />
+          </radialGradient>
+          <linearGradient id="splashTrail" gradientUnits="userSpaceOnUse" x1="-300" y1="0" x2="0" y2="0">
+            <stop offset="0" style={{ stopColor: "var(--accent)", stopOpacity: 0 }} />
+            <stop offset="0.55" style={{ stopColor: "#ff8a3d", stopOpacity: 0.45 }} />
+            <stop offset="0.9" style={{ stopColor: "#ffd29a", stopOpacity: 0.95 }} />
+            <stop offset="1" style={{ stopColor: "#fff8ea", stopOpacity: 1 }} />
+          </linearGradient>
+          <radialGradient id="splashHeat">
+            <stop offset="0" style={{ stopColor: "#fff3d6", stopOpacity: 0.95 }} />
+            <stop offset="0.45" style={{ stopColor: "#ff8a3d", stopOpacity: 0.55 }} />
+            <stop offset="1" style={{ stopColor: "#ff5a2a", stopOpacity: 0 }} />
           </radialGradient>
         </defs>
-        <circle className="splash__ring" cx={C} cy={C} r="160" />
-        <circle className="splash__ring splash__ring--dash" cx={C} cy={C} r="178" />
-        <polygon className="splash__core" points={STAR} />
-        {STROKES.map((s, i) => (
-          <line key={"glow" + i} className="splash__stroke" {...s} />
+
+        {FIELD.map(([x, y, r], i) => (
+          <circle key={i} className="splash__dot" cx={x} cy={y} r={r} style={{ "--i": i }} />
         ))}
-        {STROKES.map((s, i) => (
-          <line key={"core" + i} className="splash__stroke splash__stroke--core" {...s} />
-        ))}
-        {TIPS.map(([x, y], i) => (
-          <circle
-            key={i}
-            className="splash__spark"
-            cx={x}
-            cy={y}
-            r="5"
-            style={{ "--delay": (0.95 + i * 0.07).toFixed(2) + "s" }}
+
+        <g className="splash__star">
+          <circle className="splash__halo" cx={STAR.x} cy={STAR.y} r="48" />
+          <path
+            className="splash__spikes"
+            d="M400 192 L403 247 L458 250 L403 253 L400 308 L397 253 L342 250 L397 247 Z"
           />
-        ))}
-        <g className="splash__eclipse">
-          <circle className="splash__shadow" cx={C} cy={C} r="40" />
+          <path
+            className="splash__spikes splash__spikes--x"
+            d="M400 192 L403 247 L458 250 L403 253 L400 308 L397 253 L342 250 L397 247 Z"
+          />
+          <circle className="splash__core" cx={STAR.x} cy={STAR.y} r="5" />
         </g>
-        <circle className="splash__flare" cx={C} cy={C} r="48" />
+        <circle className="splash__flare" cx={STAR.x} cy={STAR.y} r="30" />
+
+        <g transform={`translate(${APPROACH.x} ${APPROACH.y})`}>
+          <g className="splash__debris">
+            {SPARKS.map((s, i) => (
+              <circle key={i} className="splash__spark" r="1.8" style={s} />
+            ))}
+          </g>
+          <g className="splash__meteor">
+            <g transform={`rotate(${HEADING})`}>
+              <path className="splash__trail" d="M0 -9 Q -120 -3 -300 0 Q -120 3 0 9 Z" />
+              <path className="splash__trail splash__trail--core" d="M0 -3 Q -80 -1 -170 0 Q -80 1 0 3 Z" />
+              <circle className="splash__heat" r="18" />
+              <path className="splash__rock" d="M-8 -6 L-1 -10 L8 -6 L10 2 L4 9 L-5 8 L-10 1 Z" />
+            </g>
+          </g>
+        </g>
       </svg>
       <div className="splash__word">
         <span className="splash__letters">
